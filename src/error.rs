@@ -8,6 +8,22 @@ use core::fmt;
 #[cfg(feature = "std")]
 use std::backtrace::Backtrace;
 
+/// Backtrace captured with an error when the `std` feature is enabled.
+///
+/// A newtype so the error types can derive `defmt::Format` with `std` and
+/// `defmt` both on: `Backtrace` itself doesn't implement `Format`, and Cargo
+/// unifies features, so the combination must compile.
+#[cfg(feature = "std")]
+#[derive(Debug)]
+pub struct CapturedBacktrace(pub Backtrace);
+
+#[cfg(all(feature = "std", feature = "defmt"))]
+impl defmt::Format for CapturedBacktrace {
+    fn format(&self, fmt: defmt::Formatter) {
+        defmt::write!(fmt, "<backtrace>");
+    }
+}
+
 /// Result type alias for KNX operations.
 pub type Result<T> = core::result::Result<T, KnxError>;
 
@@ -121,7 +137,7 @@ pub enum KnxError {
 pub struct ProtocolError {
     kind: ProtocolErrorKind,
     #[cfg(feature = "std")]
-    backtrace: Backtrace,
+    backtrace: CapturedBacktrace,
 }
 
 impl ProtocolError {
@@ -129,7 +145,7 @@ impl ProtocolError {
         Self {
             kind,
             #[cfg(feature = "std")]
-            backtrace: Backtrace::capture(),
+            backtrace: CapturedBacktrace(Backtrace::capture()),
         }
     }
 
@@ -150,7 +166,7 @@ impl ProtocolError {
 pub struct ConnectionError {
     kind: ConnectionErrorKind,
     #[cfg(feature = "std")]
-    backtrace: Backtrace,
+    backtrace: CapturedBacktrace,
 }
 
 impl ConnectionError {
@@ -158,7 +174,7 @@ impl ConnectionError {
         Self {
             kind,
             #[cfg(feature = "std")]
-            backtrace: Backtrace::capture(),
+            backtrace: CapturedBacktrace(Backtrace::capture()),
         }
     }
 
@@ -184,7 +200,7 @@ impl ConnectionError {
 pub struct TunnelingError {
     kind: TunnelingErrorKind,
     #[cfg(feature = "std")]
-    backtrace: Backtrace,
+    backtrace: CapturedBacktrace,
 }
 
 impl TunnelingError {
@@ -192,7 +208,7 @@ impl TunnelingError {
         Self {
             kind,
             #[cfg(feature = "std")]
-            backtrace: Backtrace::capture(),
+            backtrace: CapturedBacktrace(Backtrace::capture()),
         }
     }
 
@@ -208,7 +224,7 @@ impl TunnelingError {
 pub struct TransportError {
     kind: TransportErrorKind,
     #[cfg(feature = "std")]
-    backtrace: Backtrace,
+    backtrace: CapturedBacktrace,
 }
 
 impl TransportError {
@@ -216,7 +232,7 @@ impl TransportError {
         Self {
             kind,
             #[cfg(feature = "std")]
-            backtrace: Backtrace::capture(),
+            backtrace: CapturedBacktrace(Backtrace::capture()),
         }
     }
 
@@ -237,7 +253,7 @@ impl TransportError {
 pub struct AddressingError {
     kind: AddressingErrorKind,
     #[cfg(feature = "std")]
-    backtrace: Backtrace,
+    backtrace: CapturedBacktrace,
 }
 
 impl AddressingError {
@@ -245,7 +261,7 @@ impl AddressingError {
         Self {
             kind,
             #[cfg(feature = "std")]
-            backtrace: Backtrace::capture(),
+            backtrace: CapturedBacktrace(Backtrace::capture()),
         }
     }
 
@@ -261,7 +277,7 @@ impl AddressingError {
 pub struct DptError {
     kind: DptErrorKind,
     #[cfg(feature = "std")]
-    backtrace: Backtrace,
+    backtrace: CapturedBacktrace,
 }
 
 impl DptError {
@@ -269,7 +285,7 @@ impl DptError {
         Self {
             kind,
             #[cfg(feature = "std")]
-            backtrace: Backtrace::capture(),
+            backtrace: CapturedBacktrace(Backtrace::capture()),
         }
     }
 
@@ -290,7 +306,7 @@ impl KnxError {
         Self::Protocol(ProtocolError {
             kind: ProtocolErrorKind::InvalidFrame,
             #[cfg(feature = "std")]
-            backtrace: Backtrace::disabled(),
+            backtrace: CapturedBacktrace(Backtrace::disabled()),
         })
     }
 
@@ -299,7 +315,7 @@ impl KnxError {
         Self::Protocol(ProtocolError {
             kind: ProtocolErrorKind::InvalidChecksum,
             #[cfg(feature = "std")]
-            backtrace: Backtrace::disabled(),
+            backtrace: CapturedBacktrace(Backtrace::disabled()),
         })
     }
 
@@ -308,7 +324,7 @@ impl KnxError {
         Self::Protocol(ProtocolError {
             kind: ProtocolErrorKind::UnsupportedVersion,
             #[cfg(feature = "std")]
-            backtrace: Backtrace::disabled(),
+            backtrace: CapturedBacktrace(Backtrace::disabled()),
         })
     }
 
@@ -317,7 +333,7 @@ impl KnxError {
         Self::Protocol(ProtocolError {
             kind: ProtocolErrorKind::UnsupportedServiceType,
             #[cfg(feature = "std")]
-            backtrace: Backtrace::disabled(),
+            backtrace: CapturedBacktrace(Backtrace::disabled()),
         })
     }
 
@@ -326,7 +342,7 @@ impl KnxError {
         Self::Protocol(ProtocolError {
             kind: ProtocolErrorKind::PayloadTooLarge,
             #[cfg(feature = "std")]
-            backtrace: Backtrace::disabled(),
+            backtrace: CapturedBacktrace(Backtrace::disabled()),
         })
     }
 

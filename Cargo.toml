@@ -6,7 +6,7 @@
 # keep the relationship legible — 0.3.1 is "upstream 0.3.0 plus the carried
 # fixes". `[lib] name` stays `knx_pico`, so no `use` statement changes.
 name = "aimdb-knx-pico"
-version = "0.3.1"
+version = "0.3.2"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 authors = ["Cristiano Chieppa"]
